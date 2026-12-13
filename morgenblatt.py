@@ -43,7 +43,7 @@ MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
 
 def abrufen(url, max_bytes=None):
     """Lädt eine Adresse und gibt den Inhalt als Bytes zurück."""
-    anfrage = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 Morgenblatt/2.0"})
+    anfrage = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "Accept-Language": "de,en;q=0.8"})
     with urllib.request.urlopen(anfrage, timeout=20) as antwort:
         return antwort.read(max_bytes) if max_bytes else antwort.read()
 
@@ -147,6 +147,8 @@ def auswaehlen(liste, rubrik, jetzt):
     frisch = [m for m in liste if m["datum"] and m["titel"] and jetzt - m["datum"] < MAX_ALTER]
     if rubrik == "Sport":
         frisch = [m for m in frisch if enthaelt(m, SPORT_NUR_MIT)]
+    else:  # Sport taucht sonst auch unter "Welt" auf
+        frisch = [m for m in frisch if "sportschau.de" not in m["link"] and "/sport/" not in m["link"]]
     for m in frisch:
         m["punkte"] = punkte(m, jetzt)
         m["im_blick"] = enthaelt(m, IM_BLICK) > 0
@@ -177,15 +179,23 @@ def alle_meldungen():
 
 # ---------- 5. Fehlende Bilder ----------
 
+DIAGNOSE = []  # merkt sich, wo kein Bild gefunden wurde (landet in docs/diagnose.json)
+
+
 def seitenbild(url):
-    """Holt das Vorschaubild (og:image), das fast jede Nachrichtenseite angibt."""
+    """Holt das Vorschaubild (og:image oder twitter:image), das fast jede Nachrichtenseite angibt."""
     try:
-        seite = abrufen(url, max_bytes=300_000).decode("utf-8", "ignore")
-        treffer = (re.search(r'<meta[^>]+property="og:image"[^>]+content="([^"]+)"', seite)
-                   or re.search(r'<meta[^>]+content="([^"]+)"[^>]+property="og:image"', seite))
-        return html.unescape(treffer.group(1)) if treffer else None
-    except Exception:
+        seite = abrufen(url, max_bytes=500_000).decode("utf-8", "ignore")
+    except Exception as fehler:
+        DIAGNOSE.append([url, type(fehler).__name__])
         return None
+    for meta in re.findall(r"<meta[^>]+>", seite):
+        if re.search(r"""(?:property|name)=["'](?:og:image|twitter:image)["']""", meta):
+            inhalt = re.search(r"""content=["']([^"']+)["']""", meta)
+            if inhalt:
+                return html.unescape(inhalt.group(1))
+    DIAGNOSE.append([url, "kein og:image"])
+    return None
 
 
 def bilder_ergaenzen(nach_rubrik):
@@ -356,6 +366,7 @@ def main():
         f'<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=ausgaben/{heute}/">'
         f'<title>Elias\' Morgenblatt</title><a href="ausgaben/{heute}/">Zur heutigen Ausgabe</a>',
         encoding="utf-8")
+    (ORDNER / "diagnose.json").write_text(json.dumps(DIAGNOSE, indent=1), encoding="utf-8")
     print(f"Fertig: {len(alle)} Meldungen, {len(mit_bild)} mit Bild, {len(fehler)} Quellen nicht erreicht.")
 
 
