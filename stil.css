@@ -1,0 +1,51 @@
+:root { --papier: #f6f2e8; --tinte: #1b1b1b; --grau: #6a655c; --linie: #cfc7b6; --blau: #1d4f91; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--papier); color: var(--tinte);
+       font-family: "Source Serif 4", Georgia, serif; line-height: 1.45; }
+a { color: inherit; text-decoration: none; }
+.blatt { max-width: 760px; margin: 0 auto; padding: 10px 14px 40px; }
+.oben { display: flex; justify-content: space-between; font: 12px system-ui, sans-serif; color: var(--grau); }
+h1 { font-family: "UnifrakturMaguntia", serif; font-weight: 400; text-align: center;
+     font-size: clamp(36px, 11vw, 64px); margin: 2px 0 0; line-height: 1.05; }
+.datumzeile { display: flex; justify-content: space-between; border-top: 3px double var(--tinte);
+              border-bottom: 1px solid var(--tinte); padding: 4px 0; font: 12px system-ui, sans-serif; }
+.kurse { display: flex; gap: 14px; flex-wrap: wrap; font: 12.5px system-ui, sans-serif; padding: 6px 0;
+         border-bottom: 1px solid var(--linie); }
+.kurse:empty { display: none; }
+.plus { color: #2d6a1f; } .minus { color: #a12b2b; }
+.aufmacher { display: block; padding: 12px 0 14px; border-bottom: 2px solid var(--tinte); }
+.aufmacher h2 { font-family: "Playfair Display", serif; font-size: 26px; line-height: 1.15; margin: 4px 0 6px; }
+.aufmacher p { margin: 0 0 6px; font-size: 16px; }
+.bild-gross { position: relative; width: 100%; aspect-ratio: 16/9; background: #e4ddcd; overflow: hidden; margin-bottom: 8px; }
+.bild-gross img, .bild-klein img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bild-klein { position: relative; flex: 0 0 104px; height: 78px; background: #e4ddcd; overflow: hidden; }
+.bild-klein.leer, .bild-gross.leer { display: flex; align-items: center; justify-content: center;
+       font-family: "UnifrakturMaguntia", serif; font-size: 34px; color: #b3a98f; }
+.play { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%;
+        background: rgba(0,0,0,.65); color: #fff; display: flex; align-items: center; justify-content: center;
+        font-size: 18px; padding-left: 3px; }
+.bild-klein .play { width: 30px; height: 30px; font-size: 13px; }
+h2.rubrik { font: 700 12px system-ui, sans-serif; letter-spacing: 1.2px; text-transform: uppercase;
+            margin: 20px 0 0; padding-top: 6px; border-top: 1px solid var(--tinte); }
+.rubrikname { font: 700 11.5px system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: var(--grau); }
+.karte { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--linie); }
+.karte .text { flex: 1; min-width: 0; }
+.karte h3 { font-family: "Playfair Display", serif; font-size: 18px; line-height: 1.22; margin: 2px 0 5px; }
+.meta { font: 12px system-ui, sans-serif; color: var(--grau); }
+.fahne { font: 700 10px system-ui, sans-serif; letter-spacing: .5px; text-transform: uppercase;
+         border: 1px solid var(--tinte); padding: 1px 4px; margin-right: 4px; vertical-align: 1px; }
+.hinweis { font: 12px system-ui, sans-serif; color: var(--grau); }
+.fusszeile { margin-top: 22px; text-align: center; font: 14px system-ui, sans-serif; }
+.fusszeile a { color: var(--blau); }
+.zurueck { font: 14px system-ui, sans-serif; color: var(--blau); display: inline-block; padding: 6px 0 10px; }
+.artikel h1 { font-family: "Playfair Display", serif; text-align: left; font-size: 28px; line-height: 1.15; margin: 4px 0 8px; }
+.artikel p { font-size: 17.5px; line-height: 1.6; }
+.knopf { display: block; text-align: center; padding: 13px; margin: 10px 0; border: 1.5px solid var(--tinte);
+         font: 600 15px system-ui, sans-serif; }
+.knopf.video { background: var(--tinte); color: var(--papier); }
+.knopf.chat { border-color: var(--blau); color: var(--blau); }
+@media (min-width: 700px) {
+  .aufmacher h2 { font-size: 34px; }
+  section { columns: 2; column-gap: 26px; }
+  .karte { break-inside: avoid; }
+}

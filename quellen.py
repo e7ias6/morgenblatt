@@ -5,8 +5,7 @@
 #
 # bilder: True  -> Bilder aus diesem Feed werden in die Zeitung übernommen
 # bilder: False -> nur Text (Standard)
-# Nur bei NASA steht es auf True, weil NASA-Bilder frei nutzbar sind.
-# Willst du bei anderen Quellen Bilder sehen, stell es selbst auf True.
+# (Von Elias am 13.12.2026 für alle Quellen eingeschaltet.)
 
 QUELLEN = {
     "Raumfahrt": [
@@ -24,10 +23,33 @@ QUELLEN = {
         {"name": "CNBC", "feed": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114", "bilder": True},
         {"name": "tagesschau Wirtschaft", "feed": "https://www.tagesschau.de/wirtschaft/index~rss2.xml", "bilder": True},
     ],
+    "Sport": [
+        {"name": "Sportschau", "feed": "https://www.sportschau.de/index~rss2.xml", "bilder": True},
+    ],
     "Welt": [
         {"name": "tagesschau", "feed": "https://www.tagesschau.de/index~rss2.xml", "bilder": True},
     ],
 }
+
+# Was mich interessiert: Stichwörter pro Rubrik. Jede Meldung bekommt Punkte,
+# wenn diese Wörter vorkommen. Gezeigt werden die Meldungen mit den meisten Punkten.
+INTERESSEN = {
+    "Raumfahrt": ["SpaceX", "Starship", "Falcon", "Mars", "Mond", "Moon", "Artemis", "launch",
+                  "Start", "Blue Origin", "ESA", "Raumstation", "ISS", "Rakete", "rocket"],
+    "KI": ["OpenAI", "Anthropic", "Claude", "Gemini", "GPT", "Nvidia", "Modell", "model",
+           "Agent", "Chip", "xAI", "Grok", "Meta", "Google", "Microsoft", "Apple"],
+    "Börse": ["DAX", "Aktie", "stock", "Nasdaq", "S&P", "Zins", "Fed", "EZB", "Inflation",
+              "Nvidia", "Tesla", "SpaceX", "Bitcoin", "earnings", "Quartal", "IPO", "Börsengang"],
+    "Sport": ["Bayern", "Champions League", "Nationalmannschaft", "DFB-Team", "DFB-Elf",
+              "Nagelsmann", "Weltrekord", "world record", "Rekord"],
+    "Welt": ["Trump", "Musk", "China", "USA", "Bundesregierung", "Merz", "Ukraine", "EU"],
+}
+
+# Sport nur, wenn mindestens eines dieser Wörter vorkommt (sonst fliegt die Meldung raus)
+SPORT_NUR_MIT = INTERESSEN["Sport"]
+
+# Wie viele Meldungen pro Rubrik auf die Startseite kommen
+PRO_RUBRIK = {"Raumfahrt": 4, "KI": 4, "Börse": 4, "Sport": 2, "Welt": 3}
 
 # Personen und Firmen, auf die besonders geachtet wird.
 # Meldungen, die eines dieser Wörter enthalten, bekommen ein Fähnchen „Im Blick“.
