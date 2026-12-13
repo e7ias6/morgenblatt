@@ -13,12 +13,12 @@ QUELLEN = {
         {"name": "NASA", "feed": "https://www.nasa.gov/news-release/feed/", "bilder": True},
         {"name": "Spaceflight Now", "feed": "https://spaceflightnow.com/feed/", "bilder": True},
         {"name": "NASASpaceflight", "feed": "https://www.nasaspaceflight.com/feed/", "bilder": True},
-        {"name": "Space.com", "feed": "https://www.space.com/feeds/all", "bilder": False},
+        {"name": "Space.com", "feed": "https://www.space.com/feeds/all", "bilder": True},
     ],
     "KI": [
         {"name": "TechCrunch", "feed": "https://techcrunch.com/category/artificial-intelligence/feed/", "bilder": True},
         {"name": "The Verge", "feed": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "bilder": True},
-        {"name": "The Decoder", "feed": "https://the-decoder.de/feed/", "bilder": False},
+        {"name": "The Decoder", "feed": "https://the-decoder.de/feed/", "bilder": True},
     ],
     "Börse": [
         {"name": "CNBC", "feed": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114", "bilder": True},
