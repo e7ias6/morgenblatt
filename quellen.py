@@ -18,7 +18,7 @@ QUELLEN = {
     "KI": [
         {"name": "TechCrunch", "feed": "https://techcrunch.com/category/artificial-intelligence/feed/", "bilder": False},
         {"name": "The Verge", "feed": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "bilder": False},
-        {"name": "heise online", "feed": "https://www.heise.de/rss/heise-atom.xml", "bilder": False},
+        {"name": "The Decoder", "feed": "https://the-decoder.de/feed/", "bilder": False},
     ],
     "Börse": [
         {"name": "CNBC", "feed": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114", "bilder": False},
@@ -33,8 +33,8 @@ QUELLEN = {
 # Meldungen, die eines dieser Wörter enthalten, bekommen ein Fähnchen „Im Blick“.
 IM_BLICK = ["Musk", "SpaceX", "Starship", "Trump", "Nvidia", "Huang", "Tesla"]
 
-# Kurszeile oben (Kürzel bei stooq.com -> Anzeigename)
-KURSE = {"^dax": "DAX", "^ndq": "Nasdaq", "btcusd": "Bitcoin"}
+# Kurszeile oben (Kürzel bei Yahoo Finance -> Anzeigename)
+KURSE = {"^GDAXI": "DAX", "^IXIC": "Nasdaq", "BTC-USD": "Bitcoin"}
 
 # Wetter für Graben-Neudorf
 ORT = {"name": "Graben-Neudorf", "lat": 49.17, "lon": 8.49}

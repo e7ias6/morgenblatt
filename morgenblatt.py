@@ -151,16 +151,18 @@ def wetter():
 
 
 def kurse():
-    """Holt Schlusskurs und Veränderung zum Vortag von stooq.com."""
+    """Holt die letzten Tagesschlusskurse von Yahoo Finance und rechnet die Veränderung aus."""
     ergebnis = []
     for kuerzel, name in KURSE.items():
         try:
-            url = f"https://stooq.com/q/d/l/?s={urllib.parse.quote(kuerzel)}&i=d"
-            zeilen = abrufen(url).decode().strip().splitlines()[-2:]
-            vorher, heute = (float(z.split(",")[4]) for z in zeilen)
+            url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
+                   f"{urllib.parse.quote(kuerzel)}?range=5d&interval=1d")
+            daten = json.loads(abrufen(url))["chart"]["result"][0]
+            schluss = [k for k in daten["indicators"]["quote"][0]["close"] if k is not None]
+            vorher, heute = schluss[-2], schluss[-1]
             ergebnis.append((name, (heute - vorher) / vorher * 100))
         except Exception:
-            pass
+            pass  # Kurs fehlt dann einfach in der Zeile
     return ergebnis
 
 
