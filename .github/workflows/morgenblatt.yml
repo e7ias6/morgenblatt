@@ -1,0 +1,27 @@
+name: Morgenblatt drucken
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # 6:00 UTC = 7:00 Uhr Winterzeit (GitHub startet oft etwas später)
+  workflow_dispatch:       # Knopf "Run workflow" zum Testen
+
+permissions:
+  contents: write
+
+jobs:
+  drucken:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Zeitung bauen
+        run: python morgenblatt.py
+      - name: Ausgabe speichern
+        run: |
+          git config user.name "Morgenblatt-Bot"
+          git config user.email "actions@github.com"
+          git add docs
+          git commit -m "Ausgabe $(date +%F)" || echo "Nichts Neues"
+          git push
