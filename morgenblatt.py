@@ -300,7 +300,7 @@ def kachel(rubrik, liste, datei):
     erste = liste[0]
     bild = bild_html(erste, "bild-kachel") if erste["bild"] else ""
     return (f'<a class="kachel" href="{datei}">{bild}<div class="kachel-text">'
-            f'<div class="rubrikname">{e(rubrik)} · {len(liste)} Meldungen</div>'
+            f'<div class="rubrikname">{e(rubrik)} · {len(liste)} Meldung{'' if len(liste) == 1 else 'en'}</div>'
             f'<h2>{e(erste["titel"])}</h2></div></a>')
 
 
