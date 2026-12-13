@@ -49,6 +49,9 @@ INTERESSEN = {
 SPORT_NUR_MIT = INTERESSEN["Sport"]
 
 # Wie viele Meldungen pro Rubrik auf die Startseite kommen
+# Höchstens so viele Meldungen aus demselben Unterthema, damit nicht alles SpaceX ist
+MAX_PRO_UNTERTHEMA = 2
+
 PRO_RUBRIK = {"Raumfahrt": 6, "KI": 6, "Finanzen": 6, "Sport": 3, "Welt": 5}
 
 # Unterthemen: steht klein auf jeder Karte. Erstes passendes Stichwort gewinnt.
@@ -80,7 +83,7 @@ SEITE = "https://e7ias6.github.io/morgenblatt/"
 IM_BLICK = ["Musk", "SpaceX", "Starship", "Trump", "Nvidia", "Huang", "Tesla"]
 
 # Kurszeile oben (Kürzel bei Yahoo Finance -> Anzeigename)
-KURSE = {"^GDAXI": "DAX", "^IXIC": "Nasdaq", "BTC-USD": "Bitcoin"}
+KURSE = {"^GDAXI": "DAX", "^GSPC": "SPX", "^IXIC": "NDQ", "BTC-USD": "BTC"}
 
 # Wetter für Graben-Neudorf
 ORT = {"name": "Graben-Neudorf", "lat": 49.17, "lon": 8.49}

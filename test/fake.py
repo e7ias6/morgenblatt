@@ -8,7 +8,9 @@ def rss(n):
 <pubDate>{(jetzt-dt.timedelta(hours=i*2)).strftime('%a, %d %b %Y %H:%M:%S +0000')}</pubDate></item>""" for i in range(1,8))
     return f'<rss><channel>{items}</channel></rss>'.encode()
 def fake(url, max_bytes=None):
-    if "open-meteo" in url: return b'{"current":{"temperature_2m":3.6,"weather_code":3}}'
+    if "open-meteo" in url: return (b'{"hourly":{"temperature_2m":' + str([i/2 for i in range(24)]).encode()
+                + b',"weather_code":' + str([3]*12+[61]*12).encode()
+                + b',"precipitation_probability":' + str([10]*12+[70]*12).encode() + b'}}')
     if "yahoo" in url: return b'{"chart":{"result":[{"indicators":{"quote":[{"close":[100,101.2]}]}}]}}'
     if "example.org" in url: return b'<meta property="og:image" content="https://og.example/x.jpg">'
     return rss(url.split("/")[2])

@@ -73,3 +73,9 @@ h2.rubrik { font: 700 12px system-ui, sans-serif; letter-spacing: 1.2px; text-tr
 .karte-stapel .bild-gross { margin-top: 8px; }
 .knoepfe { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 .knoepfe .knopf { flex: 1; margin: 0; padding: 11px 6px; font-size: 14px; min-width: 90px; }
+
+/* Wetter in vier Tageszeiten */
+.wetter { display: flex; justify-content: space-between; font: 12.5px system-ui, sans-serif; padding: 6px 0;
+          border-bottom: 1px solid var(--linie); }
+.wetter:empty { display: none; }
+.wetter i { font-style: normal; color: var(--blau); }

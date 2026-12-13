@@ -24,7 +24,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from quellen import (BILDER_IMMER, IM_BLICK, INTERESSEN, KURSE, ORT, PRO_RUBRIK, QUELLEN,
-                     SPORT_NUR_MIT, UNTERTHEMEN)
+                     SPORT_NUR_MIT, UNTERTHEMEN, MAX_PRO_UNTERTHEMA)
 
 BERLIN = ZoneInfo("Europe/Berlin")
 HIER = Path(__file__).parent
@@ -154,12 +154,16 @@ def auswaehlen(liste, rubrik, jetzt):
         m["punkte"] = punkte(m, jetzt)
         m["im_blick"] = enthaelt(m, IM_BLICK) > 0
     frisch.sort(key=lambda m: m["punkte"], reverse=True)
-    gewaehlt, gesehen = [], set()
+    gewaehlt, gesehen, je_unterthema = [], set(), {}
     for m in frisch:
         schluessel = m["titel"].lower()[:60]
-        if schluessel not in gesehen:
-            gesehen.add(schluessel)
-            gewaehlt.append(m)
+        m["unterthema"] = unterthema(m)
+        anzahl = je_unterthema.get(m["unterthema"], 0)
+        if schluessel in gesehen or (m["unterthema"] and anzahl >= MAX_PRO_UNTERTHEMA):
+            continue
+        gesehen.add(schluessel)
+        je_unterthema[m["unterthema"]] = anzahl + 1
+        gewaehlt.append(m)
     return gewaehlt[:PRO_RUBRIK.get(rubrik, 3)]
 
 
@@ -230,12 +234,33 @@ WETTERCODES = {0: "klar", 1: "heiter", 2: "wolkig", 3: "bedeckt", 45: "Nebel", 4
                71: "Schnee", 73: "Schnee", 75: "starker Schnee", 80: "Schauer", 95: "Gewitter"}
 
 
+WETTERSYMBOL = {0: "☀", 1: "🌤", 2: "⛅", 3: "☁", 45: "🌫", 48: "🌫"}
+
+
+def symbol(code):
+    if code in WETTERSYMBOL:
+        return WETTERSYMBOL[code]
+    if code >= 95:
+        return "⛈"
+    if 71 <= code <= 77 or code in (85, 86):
+        return "❄"
+    return "🌧"  # alles mit Niesel, Regen, Schauer
+
+
 def wetter():
+    """Wetter für heute in vier Tageszeiten: Temperatur, Symbol und Regen-Wahrscheinlichkeit."""
     try:
-        url = (f"https://api.open-meteo.com/v1/forecast?latitude={ORT['lat']}"
-               f"&longitude={ORT['lon']}&current=temperature_2m,weather_code&timezone=Europe%2FBerlin")
-        daten = json.loads(abrufen(url))["current"]
-        return f"{round(daten['temperature_2m'])} °C, {WETTERCODES.get(daten['weather_code'], '')}".strip(", ")
+        url = (f"https://api.open-meteo.com/v1/forecast?latitude={ORT['lat']}&longitude={ORT['lon']}"
+               "&hourly=temperature_2m,weather_code,precipitation_probability"
+               "&forecast_days=1&timezone=Europe%2FBerlin")
+        std = json.loads(abrufen(url))["hourly"]
+        teile = []
+        for name, stunde in (("Morgens", 8), ("Mittags", 12), ("Nachm.", 15), ("Abends", 19)):
+            regen = std["precipitation_probability"][stunde] or 0
+            regen_text = f" {regen} %" if regen >= 30 else ""
+            teile.append(f'<span>{name} {symbol(std["weather_code"][stunde])} '
+                         f'{round(std["temperature_2m"][stunde])}°<i>{regen_text}</i></span>')
+        return "".join(teile)
     except Exception:
         return ""
 
@@ -320,7 +345,7 @@ def startseite(kacheln, wetter_text, kurs_liste, nummer, fehler):
     return (vorlage("vorlage_start.html")
             .replace("{{DATUM}}", datum_deutsch(datetime.now(BERLIN)))
             .replace("{{NUMMER}}", str(nummer))
-            .replace("{{WETTER}}", e(wetter_text))
+            .replace("{{WETTER}}", wetter_text)  # schon fertiges HTML
             .replace("{{KURSE}}", kurszeile)
             .replace("{{KACHELN}}", kacheln or '<p class="hinweis">Heute keine neuen Meldungen gefunden.</p>')
             .replace("{{HINWEIS}}", hinweis))
@@ -357,9 +382,6 @@ def push_vorbereiten(nummer, aufmacher):
 def main():
     nach_rubrik, fehler = alle_meldungen()
     bilder_ergaenzen(nach_rubrik)
-    for liste in nach_rubrik.values():
-        for m in liste:
-            m["unterthema"] = unterthema(m)
 
     heute = datetime.now(BERLIN).strftime("%Y-%m-%d")
     ausgabe = ORDNER / "ausgaben" / heute
