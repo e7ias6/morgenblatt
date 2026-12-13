@@ -19,7 +19,7 @@ QUELLEN = {
         {"name": "The Verge", "feed": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "bilder": True},
         {"name": "The Decoder", "feed": "https://the-decoder.de/feed/", "bilder": True},
     ],
-    "Börse": [
+    "Finanzen": [
         {"name": "CNBC", "feed": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114", "bilder": True},
         {"name": "tagesschau Wirtschaft", "feed": "https://www.tagesschau.de/wirtschaft/index~rss2.xml", "bilder": True},
     ],
@@ -38,7 +38,7 @@ INTERESSEN = {
                   "Start", "Blue Origin", "ESA", "Raumstation", "ISS", "Rakete", "rocket"],
     "KI": ["OpenAI", "Anthropic", "Claude", "Gemini", "GPT", "Nvidia", "Modell", "model",
            "Agent", "Chip", "xAI", "Grok", "Meta", "Google", "Microsoft", "Apple"],
-    "Börse": ["DAX", "Aktie", "stock", "Nasdaq", "S&P", "Zins", "Fed", "EZB", "Inflation",
+    "Finanzen": ["DAX", "Aktie", "stock", "Nasdaq", "S&P", "Zins", "Fed", "EZB", "Inflation",
               "Nvidia", "Tesla", "SpaceX", "Bitcoin", "earnings", "Quartal", "IPO", "Börsengang"],
     "Sport": ["Bayern", "Champions League", "Nationalmannschaft", "DFB-Team", "DFB-Elf",
               "Nagelsmann", "Weltrekord", "world record", "Rekord"],
@@ -49,7 +49,31 @@ INTERESSEN = {
 SPORT_NUR_MIT = INTERESSEN["Sport"]
 
 # Wie viele Meldungen pro Rubrik auf die Startseite kommen
-PRO_RUBRIK = {"Raumfahrt": 4, "KI": 4, "Börse": 4, "Sport": 2, "Welt": 3}
+PRO_RUBRIK = {"Raumfahrt": 6, "KI": 6, "Finanzen": 6, "Sport": 3, "Welt": 5}
+
+# Unterthemen: steht klein auf jeder Karte. Erstes passendes Stichwort gewinnt.
+UNTERTHEMEN = {
+    "Raumfahrt": {"SpaceX": ["SpaceX", "Starship", "Falcon", "Starlink", "Musk"],
+                  "NASA": ["NASA", "Artemis", "ISS"], "Weltall": ["Stern", "star", "galaxy", "Mars", "Mond", "Moon"]},
+    "KI": {"Modelle": ["GPT", "Claude", "Gemini", "Grok", "Modell", "model"],
+           "Firmen": ["OpenAI", "Anthropic", "Google", "Meta", "Microsoft", "Nvidia", "Apple", "xAI"]},
+    "Finanzen": {"Märkte": ["DAX", "Nasdaq", "S&P", "Index", "Börse", "market", "stocks"],
+                 "Zinsen": ["Zins", "Fed", "EZB", "Inflation", "rate"],
+                 "Krypto": ["Bitcoin", "Krypto", "crypto"],
+                 "Unternehmen": ["Aktie", "earnings", "Quartal", "CEO", "IPO", "Börsengang"]},
+    "Sport": {"FC Bayern": ["Bayern"], "Nationalmannschaft": ["Nationalmannschaft", "DFB"],
+              "Champions League": ["Champions League"]},
+    "Welt": {"USA": ["Trump", "USA", "Washington"], "Deutschland": ["Bundes", "Merz", "Deutschland"],
+             "Europa": ["EU", "Ukraine", "Europa"]},
+}
+
+# Bilder nur, wo sie helfen: in diesen Rubriken immer, sonst nur bei Videos und
+# bei der ersten Karte eines Themas (die auch auf der Kachel erscheint).
+BILDER_IMMER = ["Raumfahrt", "KI"]
+
+# Push-Nachricht über die App ntfy (Thema = Kanal-Name in der App)
+NTFY_THEMA = "morgenblatt-elias-7k3q9"
+SEITE = "https://e7ias6.github.io/morgenblatt/"
 
 # Personen und Firmen, auf die besonders geachtet wird.
 # Meldungen, die eines dieser Wörter enthalten, bekommen ein Fähnchen „Im Blick“.

@@ -1,4 +1,4 @@
-"""Elias' Morgenblatt – Version 2
+"""Elias' Morgenblatt – Version 3 (Themen-Kacheln + Kartenstapel)
 
 Ablauf (wie ein Rezept, von oben nach unten):
 1. Für jede Quelle den RSS-Feed abrufen (try/except, falls eine Quelle ausfällt)
@@ -6,7 +6,7 @@ Ablauf (wie ein Rezept, von oben nach unten):
 3. Jede Meldung bekommt Punkte nach meinen Interessen (quellen.py)
 4. Pro Rubrik die besten Meldungen auswählen, Sport nur zu meinen Themen
 5. Für die Auswahl fehlende Bilder auf der Artikelseite suchen
-6. Startseite (Überschriften + Bilder) und je Artikel eine eigene Seite bauen
+6. Startseite mit einer Kachel pro Thema, dahinter je Thema ein Kartenstapel zum Wischen
 
 Nur Python-Standardbibliothek, keine Zusatzpakete.
 """
@@ -23,7 +23,8 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from quellen import IM_BLICK, INTERESSEN, KURSE, ORT, PRO_RUBRIK, QUELLEN, SPORT_NUR_MIT
+from quellen import (BILDER_IMMER, IM_BLICK, INTERESSEN, KURSE, ORT, PRO_RUBRIK, QUELLEN,
+                     SPORT_NUR_MIT, UNTERTHEMEN)
 
 BERLIN = ZoneInfo("Europe/Berlin")
 HIER = Path(__file__).parent
@@ -198,13 +199,28 @@ def seitenbild(url):
     return None
 
 
+def bild_sinnvoll(m, nr_im_thema):
+    """Bilder nur, wo sie helfen: bestimmte Rubriken, Videos und die erste Karte jedes Themas."""
+    return m["rubrik"] in BILDER_IMMER or m["video"] or nr_im_thema == 0
+
+
 def bilder_ergaenzen(nach_rubrik):
     for liste in nach_rubrik.values():
-        for m in liste:
+        for nr, m in enumerate(liste):
+            if not bild_sinnvoll(m, nr):
+                m["bild"] = None
+                continue
             if m["video"] and not m["bild"]:
                 m["bild"] = f"https://img.youtube.com/vi/{m['video']}/hqdefault.jpg"
             if not m["bild"] and m["bilder_ok"]:
                 m["bild"] = seitenbild(m["link"])
+
+
+def unterthema(m):
+    for name, woerter in UNTERTHEMEN.get(m["rubrik"], {}).items():
+        if enthaelt(m, woerter):
+            return name
+    return ""
 
 
 # ---------- Wetter und Kurse ----------
@@ -263,14 +279,29 @@ def bild_html(m, klasse):
     return f'<div class="{klasse}"><img src="{e(m["bild"])}" alt="" loading="lazy">{play}</div>'
 
 
-def karte(m, gross=False):
+def stapelkarte(m, nr, anzahl):
+    """Eine Karte im Stapel: eine Meldung pro Bildschirm."""
     fahne = '<span class="fahne">Im Blick</span>' if m.get("im_blick") else ""
-    if gross:
-        return (f'<a class="aufmacher" href="{m["datei"]}">{bild_html(m, "bild-gross")}'
-                f'<div class="rubrikname">{e(m["rubrik"])} {fahne}</div><h2>{e(m["titel"])}</h2>'
-                f'<p>{e(m["kurz"])}</p><div class="meta">{e(m["quelle"])} · {zeit(m)}</div></a>')
-    return (f'<a class="karte" href="{m["datei"]}"><div class="text">{fahne}<h3>{e(m["titel"])}</h3>'
-            f'<div class="meta">{e(m["quelle"])} · {zeit(m)}</div></div>{bild_html(m, "bild-klein")}</a>')
+    unter = f" · {e(m['unterthema'])}" if m["unterthema"] else ""
+    bild = bild_html(m, "bild-gross") if m["bild"] else ""
+    knoepfe = ""
+    if m["video"]:
+        knoepfe += f'<a class="knopf video" href="https://www.youtube.com/watch?v={m["video"]}">▶ Video</a>'
+    knoepfe += f'<a class="knopf" href="{e(m["link"])}">Artikel ↗</a>'
+    knoepfe += f'<a class="knopf chat" href="{chat_link(m)}">💬 Claude</a>'
+    return (f'<article class="karte-stapel" id="k{nr}"><div class="innen">'
+            f'<div class="rubrikname">{e(m["rubrik"])}{unter} · {nr + 1} von {anzahl} {fahne}</div>'
+            f'{bild}<h2>{e(m["titel"])}</h2><p>{e(m["lang"])}</p>'
+            f'<div class="meta">{e(m["quelle"])} · {zeit(m)} Uhr</div>'
+            f'<div class="knoepfe">{knoepfe}</div></div></article>')
+
+
+def kachel(rubrik, liste, datei):
+    erste = liste[0]
+    bild = bild_html(erste, "bild-kachel") if erste["bild"] else ""
+    return (f'<a class="kachel" href="{datei}">{bild}<div class="kachel-text">'
+            f'<div class="rubrikname">{e(rubrik)} · {len(liste)} Meldungen</div>'
+            f'<h2>{e(erste["titel"])}</h2></div></a>')
 
 
 def datum_deutsch(tag):
@@ -281,41 +312,25 @@ def vorlage(name):
     return (HIER / name).read_text(encoding="utf-8")
 
 
-def startseite(nach_rubrik, aufmacher, wetter_text, kurs_liste, nummer, fehler):
+def startseite(kacheln, wetter_text, kurs_liste, nummer, fehler):
     kurszeile = "".join(
         f'<span>{e(n)} <b class="{"plus" if w >= 0 else "minus"}">{w:+.1f} %</b></span>'
         for n, w in kurs_liste)
-    rubriken = ""
-    for rubrik, liste in nach_rubrik.items():
-        liste = [m for m in liste if m is not aufmacher]
-        if liste:
-            rubriken += (f'<section><h2 class="rubrik">{e(rubrik)}</h2>'
-                         + "".join(karte(m) for m in liste) + "</section>")
     hinweis = f'<p class="hinweis">Nicht erreicht: {e(", ".join(fehler))}</p>' if fehler else ""
     return (vorlage("vorlage_start.html")
             .replace("{{DATUM}}", datum_deutsch(datetime.now(BERLIN)))
             .replace("{{NUMMER}}", str(nummer))
             .replace("{{WETTER}}", e(wetter_text))
             .replace("{{KURSE}}", kurszeile)
-            .replace("{{AUFMACHER}}", karte(aufmacher, gross=True) if aufmacher else
-                     '<p class="hinweis">Heute keine neuen Meldungen gefunden.</p>')
-            .replace("{{RUBRIKEN}}", rubriken)
+            .replace("{{KACHELN}}", kacheln or '<p class="hinweis">Heute keine neuen Meldungen gefunden.</p>')
             .replace("{{HINWEIS}}", hinweis))
 
 
-def artikelseite(m):
-    knoepfe = f'<a class="knopf" href="{e(m["link"])}">Ganzen Artikel bei {e(m["quelle"])} lesen ↗</a>'
-    if m["video"]:
-        knoepfe = (f'<a class="knopf video" href="https://www.youtube.com/watch?v={m["video"]}">▶ Video ansehen</a>'
-                   + knoepfe)
-    knoepfe += f'<a class="knopf chat" href="{chat_link(m)}">💬 Claude dazu fragen</a>'
-    return (vorlage("vorlage_artikel.html")
-            .replace("{{TITEL}}", e(m["titel"]))
-            .replace("{{RUBRIK}}", e(m["rubrik"]))
-            .replace("{{META}}", f"{e(m['quelle'])} · {zeit(m)} Uhr")
-            .replace("{{BILD}}", bild_html(m, "bild-gross") if m["bild"] else "")
-            .replace("{{TEXT}}", e(m["lang"]))
-            .replace("{{KNOEPFE}}", knoepfe))
+def themenseite(rubrik, liste):
+    karten = "".join(stapelkarte(m, nr, len(liste)) for nr, m in enumerate(liste))
+    return (vorlage("vorlage_thema.html")
+            .replace("{{THEMA}}", e(rubrik))
+            .replace("{{KARTEN}}", karten))
 
 
 def archivseite(archiv):
@@ -331,13 +346,20 @@ def archivseite(archiv):
 
 # ---------- Hauptprogramm ----------
 
+def push_vorbereiten(nummer, aufmacher):
+    """Schreibt den Text für die Push-Nachricht. Gesendet wird sie im Workflow,
+    erst nachdem die neue Seite online ist."""
+    text = f"Heute vorne: {aufmacher['titel']}" if aufmacher else "Deine Zeitung ist da."
+    (HIER / "push.json").write_text(json.dumps(
+        {"titel": f"Elias' Morgenblatt Nr. {nummer}", "text": text}, ensure_ascii=False), encoding="utf-8")
+
+
 def main():
     nach_rubrik, fehler = alle_meldungen()
     bilder_ergaenzen(nach_rubrik)
-
-    alle = [m for liste in nach_rubrik.values() for m in liste]
-    mit_bild = [m for m in alle if m["bild"]]
-    aufmacher = max(mit_bild or alle, key=lambda m: m["punkte"]) if alle else None
+    for liste in nach_rubrik.values():
+        for m in liste:
+            m["unterthema"] = unterthema(m)
 
     heute = datetime.now(BERLIN).strftime("%Y-%m-%d")
     ausgabe = ORDNER / "ausgaben" / heute
@@ -345,9 +367,16 @@ def main():
         shutil.rmtree(ausgabe)          # heute neu setzen, falls das Skript zweimal läuft
     ausgabe.mkdir(parents=True)
 
-    for nr, m in enumerate(alle, start=1):
-        m["datei"] = f"a{nr}.html"
-        (ausgabe / m["datei"]).write_text(artikelseite(m), encoding="utf-8")
+    kacheln = ""
+    for rubrik, liste in nach_rubrik.items():
+        if not liste:
+            continue
+        datei = f"{rubrik.lower()}.html"
+        (ausgabe / datei).write_text(themenseite(rubrik, liste), encoding="utf-8")
+        kacheln += kachel(rubrik, liste, datei)
+
+    alle = [m for liste in nach_rubrik.values() for m in liste]
+    aufmacher = max(alle, key=lambda m: m["punkte"]) if alle else None
 
     archiv_datei = ORDNER / "archiv.json"
     archiv = json.loads(archiv_datei.read_text(encoding="utf-8")) if archiv_datei.exists() else []
@@ -355,19 +384,20 @@ def main():
     nummer = len(archiv) + 1
 
     (ausgabe / "index.html").write_text(
-        startseite(nach_rubrik, aufmacher, wetter(), kurse(), nummer, fehler), encoding="utf-8")
+        startseite(kacheln, wetter(), kurse(), nummer, fehler), encoding="utf-8")
 
     archiv.insert(0, [heute, aufmacher["titel"] if aufmacher else "", f"ausgaben/{heute}/"])
     archiv_datei.write_text(json.dumps(archiv, ensure_ascii=False, indent=1), encoding="utf-8")
     (ORDNER / "archiv.html").write_text(archivseite(archiv), encoding="utf-8")
     shutil.copy(HIER / "stil.css", ORDNER / "stil.css")
+    (ORDNER / "diagnose.json").write_text(json.dumps(DIAGNOSE, indent=1), encoding="utf-8")
     # Die Startadresse leitet immer auf die neueste Ausgabe weiter
     (ORDNER / "index.html").write_text(
         f'<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=ausgaben/{heute}/">'
         f'<title>Elias\' Morgenblatt</title><a href="ausgaben/{heute}/">Zur heutigen Ausgabe</a>',
         encoding="utf-8")
-    (ORDNER / "diagnose.json").write_text(json.dumps(DIAGNOSE, indent=1), encoding="utf-8")
-    print(f"Fertig: {len(alle)} Meldungen, {len(mit_bild)} mit Bild, {len(fehler)} Quellen nicht erreicht.")
+    push_vorbereiten(nummer, aufmacher)
+    print(f"Fertig: {len(alle)} Meldungen, {len(fehler)} Quellen nicht erreicht.")
 
 
 if __name__ == "__main__":

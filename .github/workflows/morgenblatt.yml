@@ -25,3 +25,7 @@ jobs:
           git add docs
           git commit -m "Ausgabe $(date +%F)" || echo "Nichts Neues"
           git push
+      - name: Push aufs Handy
+        run: |
+          sleep 90   # warten, bis GitHub Pages die neue Ausgabe online hat
+          python push.py
