@@ -1,4 +1,4 @@
-"""Elias' Morgenblatt – Version 3 (Themen-Kacheln + Kartenstapel)
+"""Elias' Morgenblatt – Version 4 (Heute wichtig + Themen mit allen Schlagzeilen)
 
 Ablauf (wie ein Rezept, von oben nach unten):
 1. Für jede Quelle den RSS-Feed abrufen (try/except, falls eine Quelle ausfällt)
@@ -6,7 +6,8 @@ Ablauf (wie ein Rezept, von oben nach unten):
 3. Jede Meldung bekommt Punkte nach meinen Interessen (quellen.py)
 4. Pro Rubrik die besten Meldungen auswählen, Sport nur zu meinen Themen
 5. Für die Auswahl fehlende Bilder auf der Artikelseite suchen
-6. Startseite mit einer Kachel pro Thema, dahinter je Thema ein Kartenstapel zum Wischen
+6. Startseite: oben „Heute wichtig“ (Top 5), darunter jedes Thema mit Bild, Unterthemen und
+   allen Schlagzeilen. Antippen öffnet den Kartenstapel zum Wischen.
 
 Nur Python-Standardbibliothek, keine Zusatzpakete.
 """
@@ -23,7 +24,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from quellen import (BILDER_IMMER, IM_BLICK, INTERESSEN, KURSE, ORT, PRO_RUBRIK, QUELLEN,
+from quellen import (BILDER_IMMER, IM_BLICK, INNOVATION, INTERESSEN, KURSE, ORT, PRO_RUBRIK, QUELLEN,
                      SPORT_NUR_MIT, UNTERTHEMEN, MAX_PRO_UNTERTHEMA)
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -138,6 +139,7 @@ def enthaelt(m, woerter):
 def punkte(m, jetzt):
     p = enthaelt(m, INTERESSEN.get(m["rubrik"], []))
     p += 2 * enthaelt(m, IM_BLICK)
+    p += 1.5 * enthaelt(m, INNOVATION)  # Technik, Innovation, Fortschritt zählen besonders
     p += 1 if m["bild"] else 0
     stunden = (jetzt - m["datum"]).total_seconds() / 3600
     p += max(0, 2 - stunden / 12)  # frische Meldungen bekommen bis zu 2 Extrapunkte
@@ -257,9 +259,9 @@ def wetter():
         teile = []
         for name, stunde in (("Morgens", 8), ("Mittags", 12), ("Nachm.", 15), ("Abends", 19)):
             regen = std["precipitation_probability"][stunde] or 0
-            regen_text = f" {regen} %" if regen >= 30 else ""
-            teile.append(f'<span>{name} {symbol(std["weather_code"][stunde])} '
-                         f'{round(std["temperature_2m"][stunde])}°<i>{regen_text}</i></span>')
+            regen_text = f"{regen} % Regen" if regen >= 30 else "&nbsp;"
+            teile.append(f'<span>{name}<b>{symbol(std["weather_code"][stunde])} '
+                         f'{round(std["temperature_2m"][stunde])}°</b><i>{regen_text}</i></span>')
         return "".join(teile)
     except Exception:
         return ""
@@ -321,12 +323,29 @@ def stapelkarte(m, nr, anzahl):
             f'<div class="knoepfe">{knoepfe}</div></div></article>')
 
 
-def kachel(rubrik, liste, datei):
+def abschnitt(rubrik, liste, datei):
+    """Ein Thema auf der Startseite: Bild, Unterthemen mit Anzahl, alle Schlagzeilen."""
     erste = liste[0]
-    bild = bild_html(erste, "bild-kachel") if erste["bild"] else ""
-    return (f'<a class="kachel" href="{datei}">{bild}<div class="kachel-text">'
-            f'<div class="rubrikname">{e(rubrik)} · {len(liste)} Meldung{'' if len(liste) == 1 else 'en'}</div>'
-            f'<h2>{e(erste["titel"])}</h2></div></a>')
+    bild = f'<a href="{datei}#k0">{bild_html(erste, "bild-kachel")}</a>' if erste["bild"] else ""
+    zaehler = {}
+    for m in liste:
+        if m["unterthema"]:
+            zaehler[m["unterthema"]] = zaehler.get(m["unterthema"], 0) + 1
+    chips = "".join(f'<span class="chip">{e(name)} {anzahl}</span>' for name, anzahl in zaehler.items())
+    zeilen = "".join(
+        f'<a class="zeile" href="{datei}#k{nr}"><span class="unter">{e(m["unterthema"])}</span>'
+        f'{e(m["titel"])}</a>' for nr, m in enumerate(liste))
+    return (f'<section class="thema"><a class="themenkopf" href="{datei}"><span>{e(rubrik)}</span>'
+            f'<span>{len(liste)} ›</span></a>{bild}<div class="chips">{chips}</div>{zeilen}</section>')
+
+
+def wichtig_leiste(wichtig):
+    """Die Top-Meldungen als waagrechte Leiste zum Wischen."""
+    karten = "".join(
+        f'<a class="mini" href="wichtig.html#k{nr}">{bild_html(m, "bild-mini") if m["bild"] else ""}'
+        f'<div class="rubrikname">{nr + 1} · {e(m["rubrik"])}</div><h3>{e(m["titel"])}</h3></a>'
+        for nr, m in enumerate(wichtig))
+    return f'<h2 class="rubrik">Heute wichtig</h2><div class="leiste">{karten}</div>'
 
 
 def datum_deutsch(tag):
@@ -347,7 +366,7 @@ def startseite(kacheln, wetter_text, kurs_liste, nummer, fehler):
             .replace("{{NUMMER}}", str(nummer))
             .replace("{{WETTER}}", wetter_text)  # schon fertiges HTML
             .replace("{{KURSE}}", kurszeile)
-            .replace("{{KACHELN}}", kacheln or '<p class="hinweis">Heute keine neuen Meldungen gefunden.</p>')
+            .replace("{{INHALT}}", kacheln or '<p class="hinweis">Heute keine neuen Meldungen gefunden.</p>')
             .replace("{{HINWEIS}}", hinweis))
 
 
@@ -389,16 +408,20 @@ def main():
         shutil.rmtree(ausgabe)          # heute neu setzen, falls das Skript zweimal läuft
     ausgabe.mkdir(parents=True)
 
+    alle = [m for liste in nach_rubrik.values() for m in liste]
+    wichtig = sorted(alle, key=lambda m: m["punkte"], reverse=True)[:5]
+    aufmacher = wichtig[0] if wichtig else None
+
     kacheln = ""
+    if wichtig:
+        (ausgabe / "wichtig.html").write_text(themenseite("Heute wichtig", wichtig), encoding="utf-8")
+        kacheln += wichtig_leiste(wichtig)
     for rubrik, liste in nach_rubrik.items():
         if not liste:
             continue
         datei = f"{rubrik.lower()}.html"
         (ausgabe / datei).write_text(themenseite(rubrik, liste), encoding="utf-8")
-        kacheln += kachel(rubrik, liste, datei)
-
-    alle = [m for liste in nach_rubrik.values() for m in liste]
-    aufmacher = max(alle, key=lambda m: m["punkte"]) if alle else None
+        kacheln += abschnitt(rubrik, liste, datei)
 
     archiv_datei = ORDNER / "archiv.json"
     archiv = json.loads(archiv_datei.read_text(encoding="utf-8")) if archiv_datei.exists() else []

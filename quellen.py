@@ -19,6 +19,11 @@ QUELLEN = {
         {"name": "The Verge", "feed": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "bilder": True},
         {"name": "The Decoder", "feed": "https://the-decoder.de/feed/", "bilder": True},
     ],
+    "Technik": [
+        {"name": "Ars Technica", "feed": "https://feeds.arstechnica.com/arstechnica/index", "bilder": True},
+        {"name": "MIT Technology Review", "feed": "https://www.technologyreview.com/feed/", "bilder": True},
+        {"name": "heise online", "feed": "https://www.heise.de/rss/heise-atom.xml", "bilder": True},
+    ],
     "Finanzen": [
         {"name": "CNBC", "feed": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114", "bilder": True},
         {"name": "tagesschau Wirtschaft", "feed": "https://www.tagesschau.de/wirtschaft/index~rss2.xml", "bilder": True},
@@ -38,6 +43,8 @@ INTERESSEN = {
                   "Start", "Blue Origin", "ESA", "Raumstation", "ISS", "Rakete", "rocket"],
     "KI": ["OpenAI", "Anthropic", "Claude", "Gemini", "GPT", "Nvidia", "Modell", "model",
            "Agent", "Chip", "xAI", "Grok", "Meta", "Google", "Microsoft", "Apple"],
+    "Technik": ["Durchbruch", "breakthrough", "Batterie", "battery", "Chip", "Quanten", "quantum",
+                "Roboter", "robot", "Fusion", "Energie", "Prototyp", "Forschung", "research", "Tesla"],
     "Finanzen": ["DAX", "Aktie", "stock", "Nasdaq", "S&P", "Zins", "Fed", "EZB", "Inflation",
               "Nvidia", "Tesla", "SpaceX", "Bitcoin", "earnings", "Quartal", "IPO", "Börsengang"],
     "Sport": ["Bayern", "Champions League", "Nationalmannschaft", "DFB-Team", "DFB-Elf",
@@ -52,19 +59,27 @@ SPORT_NUR_MIT = INTERESSEN["Sport"]
 # Höchstens so viele Meldungen aus demselben Unterthema, damit nicht alles SpaceX ist
 MAX_PRO_UNTERTHEMA = 2
 
-PRO_RUBRIK = {"Raumfahrt": 6, "KI": 6, "Finanzen": 6, "Sport": 3, "Welt": 5}
+PRO_RUBRIK = {"Raumfahrt": 4, "KI": 4, "Technik": 3, "Finanzen": 3, "Sport": 2, "Welt": 2}
 
-# Unterthemen: steht klein auf jeder Karte. Erstes passendes Stichwort gewinnt.
+# Technik, Innovation, Fortschritt sind mir am wichtigsten: diese Wörter geben Extrapunkte
+INNOVATION = ["Durchbruch", "breakthrough", "erstmals", "first", "Rekord", "record", "Prototyp",
+              "prototype", "Innovation", "Forschung", "research", "Erfindung", "invent", "launch",
+              "neu vorgestellt", "unveil", "Start-up", "startup", "Patent", "Meilenstein", "milestone"]
+
+# Unterthemen (höchstens 3 pro Thema): steht klein an jeder Meldung. Erstes passendes Stichwort gewinnt.
 UNTERTHEMEN = {
     "Raumfahrt": {"SpaceX": ["SpaceX", "Starship", "Falcon", "Starlink", "Musk"],
-                  "NASA": ["NASA", "Artemis", "ISS"], "Weltall": ["Stern", "star", "galaxy", "Mars", "Mond", "Moon"]},
+                  "NASA & ESA": ["NASA", "Artemis", "ISS", "ESA"],
+                  "Weltall": ["Stern", "star", "galaxy", "Mars", "Mond", "Moon", "Planet"]},
     "KI": {"Modelle": ["GPT", "Claude", "Gemini", "Grok", "Modell", "model"],
            "Firmen": ["OpenAI", "Anthropic", "Google", "Meta", "Microsoft", "Nvidia", "Apple", "xAI"]},
-    "Finanzen": {"Märkte": ["DAX", "Nasdaq", "S&P", "Index", "Börse", "market", "stocks"],
-                 "Zinsen": ["Zins", "Fed", "EZB", "Inflation", "rate"],
-                 "Krypto": ["Bitcoin", "Krypto", "crypto"],
-                 "Unternehmen": ["Aktie", "earnings", "Quartal", "CEO", "IPO", "Börsengang"]},
-    "Sport": {"FC Bayern": ["Bayern"], "Nationalmannschaft": ["Nationalmannschaft", "DFB"],
+    "Technik": {"Chips & Computer": ["Chip", "Prozessor", "Quanten", "quantum", "Computer"],
+                "Energie": ["Batterie", "battery", "Fusion", "Energie", "Solar", "Akku"],
+                "Roboter & Autos": ["Roboter", "robot", "Tesla", "autonom", "Auto"]},
+    "Finanzen": {"Märkte": ["DAX", "Nasdaq", "S&P", "Index", "Börse", "market", "stocks", "Zins", "Fed", "EZB"],
+                 "Unternehmen": ["Aktie", "earnings", "Quartal", "CEO", "IPO", "Börsengang"],
+                 "Krypto": ["Bitcoin", "Krypto", "crypto"]},
+    "Sport": {"FC Bayern": ["Bayern"], "DFB-Team": ["Nationalmannschaft", "DFB"],
               "Champions League": ["Champions League"]},
     "Welt": {"USA": ["Trump", "USA", "Washington"], "Deutschland": ["Bundes", "Merz", "Deutschland"],
              "Europa": ["EU", "Ukraine", "Europa"]},
@@ -72,7 +87,7 @@ UNTERTHEMEN = {
 
 # Bilder nur, wo sie helfen: in diesen Rubriken immer, sonst nur bei Videos und
 # bei der ersten Karte eines Themas (die auch auf der Kachel erscheint).
-BILDER_IMMER = ["Raumfahrt", "KI"]
+BILDER_IMMER = ["Raumfahrt", "KI", "Technik"]
 
 # Push-Nachricht über die App ntfy (Thema = Kanal-Name in der App)
 NTFY_THEMA = "morgenblatt-elias-7k3q9"

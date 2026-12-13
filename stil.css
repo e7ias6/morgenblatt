@@ -79,3 +79,29 @@ h2.rubrik { font: 700 12px system-ui, sans-serif; letter-spacing: 1.2px; text-tr
           border-bottom: 1px solid var(--linie); }
 .wetter:empty { display: none; }
 .wetter i { font-style: normal; color: var(--blau); }
+
+/* ---------- Version 4: Heute wichtig + Themen mit allen Schlagzeilen ---------- */
+.leiste { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 0 4px; }
+.mini { flex: 0 0 72%; max-width: 300px; scroll-snap-align: start; border: 1px solid var(--tinte); background: #fbf8f1; }
+.mini .rubrikname, .mini h3 { padding: 0 9px; }
+.mini .rubrikname { padding-top: 7px; }
+.mini h3 { font-family: "Playfair Display", serif; font-size: 16px; line-height: 1.22; margin: 3px 0 10px; }
+.bild-mini { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; background: #e4ddcd; }
+.bild-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thema { margin-top: 18px; }
+.themenkopf { display: flex; justify-content: space-between; border-top: 2px solid var(--tinte); padding: 6px 0;
+              font: 700 13px system-ui, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; }
+.themenkopf span:last-child { color: var(--blau); letter-spacing: 0; }
+.thema .bild-kachel { aspect-ratio: 5/2; margin-bottom: 6px; }
+.chips { margin: 2px 0 4px; }
+.chip { display: inline-block; font: 11.5px system-ui, sans-serif; border: 1px solid var(--tinte); padding: 1px 7px; margin: 3px 4px 3px 0; }
+.zeile { display: block; padding: 8px 0; border-bottom: 1px dotted var(--linie);
+         font-family: "Playfair Display", serif; font-size: 16.5px; line-height: 1.28; }
+.zeile:last-child { border-bottom: 0; }
+.unter { display: block; font: 700 10.5px system-ui, sans-serif; letter-spacing: .8px; text-transform: uppercase;
+         color: var(--blau); margin-bottom: 1px; }
+.unter:empty { display: none; }
+@media (min-width: 700px) { .mini { flex-basis: 32%; } }
+.wetter span { flex: 1; text-align: center; display: flex; flex-direction: column; color: var(--grau); }
+.wetter b { font-size: 15px; color: var(--tinte); font-weight: 600; }
+.wetter i { font-size: 11px; }
